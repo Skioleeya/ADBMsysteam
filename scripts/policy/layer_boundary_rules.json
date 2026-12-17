@@ -1,0 +1,69 @@
+[
+  {
+    "rule_id": "L0_NO_UPPER_IMPORT",
+    "scope": [
+      "app/L0_domain"
+    ],
+    "forbidden": [
+      "(?m)^\\s*from\\s+app\\.L[123]_",
+      "(?m)^\\s*import\\s+app\\.L[123]_"
+    ],
+    "allowed_exception": [],
+    "severity": "P0",
+    "reaction": "ABORT_AND_REDESIGN"
+  },
+  {
+    "rule_id": "L1_NO_UPPER_IMPORT",
+    "scope": [
+      "app/L1_infra"
+    ],
+    "forbidden": [
+      "(?m)^\\s*from\\s+app\\.L[23]_",
+      "(?m)^\\s*import\\s+app\\.L[23]_"
+    ],
+    "allowed_exception": [],
+    "severity": "P0",
+    "reaction": "ABORT_AND_REDESIGN"
+  },
+  {
+    "rule_id": "L2_NO_UPPER_IMPORT",
+    "scope": [
+      "app/L2_service"
+    ],
+    "forbidden": [
+      "(?m)^\\s*from\\s+app\\.L3_",
+      "(?m)^\\s*import\\s+app\\.L3_"
+    ],
+    "allowed_exception": [],
+    "severity": "P0",
+    "reaction": "ABORT_AND_REDESIGN"
+  },
+  {
+    "rule_id": "APP_NO_LEGACY_IMPORT",
+    "scope": [
+      "app"
+    ],
+    "forbidden": [
+      "(?m)^\\s*(?:from|import)\\s+(?:get_data|monitor|Redis)\\b"
+    ],
+    "allowed_exception": [],
+    "severity": "P0",
+    "reaction": "ABORT_AND_REDESIGN"
+  },
+  {
+    "rule_id": "RUNTIME_NO_SILENT_EXCEPT",
+    "scope": [
+      "app",
+      "tests"
+    ],
+    "forbidden": [
+      "(?m)^\\s*except\\s*:\\s*(pass|continue)?\\s*$",
+      "(?ms)except\\s+Exception\\s*:\\s*pass\\b"
+    ],
+    "allowed_exception": [
+      "#\\s*noqa:\\s*allow-silent-catch"
+    ],
+    "severity": "P0",
+    "reaction": "ABORT_AND_FIX"
+  }
+]

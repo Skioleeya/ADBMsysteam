@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>美股广度监控系统 (Pro)</title>
+  <link rel="stylesheet" href="/static/app.css?v=20261217g" />
+  <link rel="stylesheet" href="/static/calendar.css?v=20261217g" />
+</head>
+<body>
+  <div class="page-shell">
+
+    <!-- Row 1: 品牌卡 + 控制区 -->
+    <section class="top-grid">
+      <div class="pro-panel brand-card">
+        <div>
+          <h1 class="brand-title">美股广度监控系统 (Pro)</h1>
+          <p class="brand-subtitle">实时监控 · 日内广度 (US Equities · 5s Base Grid)</p>
+        </div>
+        <div class="brand-footer mono tabular-nums">
+          <span id="clockReadout">ET --:--:--</span>
+          <span>样本 <b id="totalSampleText" class="sample-num">--</b></span>
+        </div>
+      </div>
+
+      <div class="pro-panel ctrl-card">
+        <div class="ctrl-header">
+          <span class="section-label"><i class="dot-square"></i>控制区</span>
+          <span id="nextPollText" class="muted mono tabular-nums">下次时隙: --</span>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-group">
+            <span class="ctrl-label">模式:</span>
+            <div class="seg-track">
+              <button type="button" data-mode="live" class="mode-btn seg-btn active">实盘</button>
+              <button type="button" data-mode="replay" class="mode-btn seg-btn">回测</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <span class="ctrl-label">数据:</span>
+            <div class="seg-track">
+              <button type="button" data-tier="5" class="tier-btn seg-btn active">5秒</button>
+              <button type="button" data-tier="30" class="tier-btn seg-btn">30秒</button>
+              <button type="button" data-tier="60" class="tier-btn seg-btn">1分钟</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <label for="bmThresholdInput" class="ctrl-label">BM 阈值:</label>
+            <input id="bmThresholdInput" type="number" min="50" max="20000" step="50" value="500" class="pro-input mono" />
+            <button type="button" id="soundToggleBtn" class="pro-btn-ghost">🔊 告警音开</button>
+          </div>
+        </div>
+
+        <div class="ctrl-bottom">
+          <div class="ctrl-group calendar-picker-wrap">
+            <span class="ctrl-label">回测日期:</span>
+            <button
+              type="button"
+              id="archiveDateBtn"
+              disabled
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              class="pro-select cal-trigger mono"
+            >
+              <span class="cal-trigger-icon" aria-hidden="true">📅</span>
+              <span id="archiveDateLabel">暂无历史归档</span>
+            </button>
+            <div
+              id="archiveCalendarPopover"
+              role="dialog"
+              aria-label="选择回测交易日"
+              class="pro-panel cal-popover hidden"
+            ></div>
+          </div>
+
+          <div class="status-badges">
+            <div id="sessionPill" class="pill pill-neutral mono">
+              <span class="pill-dot"></span>
+              <span id="sessionStatusText">CONNECTING</span>
+            </div>
+            <div id="latencyPill" class="pill pill-neutral mono tabular-nums">
+              <span class="pill-dot"></span>
+              <span id="connStatusText">-- ms</span>
+            </div>
+            <button type="button" id="credBtn" class="pro-btn-ghost">🔑 凭证</button>
+            <button type="button" id="reconnectBtn" class="pro-btn">↻ 重连流</button>
+            <button type="button" id="logoutBtn" class="pro-btn-ghost hidden">退出</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 2: KPI 核心指标 (单行 8 格) -->
+    <section class="section-block">
+      <div class="section-bar">
+        <span class="section-label">KPI 核心指标</span>
+        <span id="freshTag" class="muted mono tabular-nums">等待流状态...</span>
+      </div>
+
+      <div class="pro-panel kpi-wrapper">
+        <div class="kpi-grid tabular-nums">
+          <div class="kpi-cell">
+            <div class="kpi-title">Regime</div>
+            <div id="kpiRegime" class="kpi-val">--</div>
+            <div id="kpiRegimeSub" class="kpi-sub">Ratio --</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-title">BM</div>
+            <div id="kpiBm" class="kpi-val">--</div>
+            <div id="kpiBmSub" class="kpi-sub">ΔBM --</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-title">Adv</div>
+            <div id="kpiAdv" class="kpi-val color-up">--</div>
+            <div id="kpiAdvSub" class="kpi-sub">Up&gt;5%: --</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-title">Dec</div>
+            <div id="kpiDec" class="kpi-val color-down">--</div>
+            <div id="kpiDecSub" class="kpi-sub">Dn&gt;5%: --</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-title">Δ5M</div>
+            <div id="kpiDelta5m" class="kpi-val">--</div>
+            <div class="kpi-sub">5分钟净变动</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-title">Net</div>
+            <div id="kpiNet" class="kpi-val">--</div>
+            <div class="kpi-sub">净广度</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-title">Extreme ±5%</div>
+            <div class="kpi-val kpi-val-pair">
+              <span id="kpiUp5" class="color-up">--</span>
+              <span class="kpi-slash">/</span>
+              <span id="kpiDown5" class="color-down">--</span>
+            </div>
+            <div class="kpi-sub">大涨 / 大跌</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-title">A/D Ratio</div>
+            <div id="kpiAdRatio" class="kpi-val color-accent">--</div>
+            <div class="kpi-sub">涨跌比</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 3: 主图 Market Structure (1分钟堆叠结构 + Net Breadth) -->
+    <section class="section-block chart-stage-main">
+      <div class="section-bar">
+        <span class="section-label">Market Structure (日内涨跌结构与净广度)</span>
+        <span id="hoverReadoutMain" class="muted mono tabular-nums">1分钟堆叠 · Net Breadth</span>
+      </div>
+      <div class="pro-panel chart-outer">
+        <div class="pro-subbox">
+          <div id="structureChartContainer" class="chart-main-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 4: 底部双副图 (BM 动量 + 涨跌对比) -->
+    <section class="sub-charts-grid chart-stage-sub">
+      <div class="section-block">
+        <div class="section-bar">
+          <span class="section-label">Breadth Momentum (BM)</span>
+          <span id="bmSubReadout" class="muted mono tabular-nums">动量指标</span>
+        </div>
+        <div class="pro-panel chart-outer">
+          <div class="pro-subbox">
+            <div id="bmChartContainer" class="chart-sub-box"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-bar">
+          <span class="section-label">Advancers vs Decliners</span>
+          <span id="adSubReadout" class="muted mono tabular-nums">涨跌对比</span>
+        </div>
+        <div class="pro-panel chart-outer">
+          <div class="pro-subbox">
+            <div id="advDecChartContainer" class="chart-sub-box"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- 凭证热更新模态框 -->
+  <div id="credModal" class="modal-backdrop hidden">
+    <div class="pro-panel modal-card">
+      <div class="ctrl-header">
+        <span class="section-label">Longbridge 上游凭证热更新</span>
+        <button type="button" id="credCloseBtn" class="pro-btn-ghost">✕</button>
+      </div>
+      <p class="muted">发生 401/403 熔断或需要续期时粘贴新凭证，提交后立即探针验证并持久化恢复采集。</p>
+      <div class="modal-form">
+        <label class="ctrl-label" for="credCookieInput">Cookie</label>
+        <textarea id="credCookieInput" rows="3" class="pro-textarea mono" placeholder="粘贴新的 LB_COOKIE（留空则保留原值）"></textarea>
+
+        <label class="ctrl-label" for="credAuthInput">Authorization / Token</label>
+        <input id="credAuthInput" type="text" class="pro-input-wide mono" placeholder="粘贴新的 JWT / Bearer Token（留空则保留原值）" />
+
+        <label class="ctrl-label" for="credExtraInput">其他请求头 JSON（可选，如 x-api-signature / x-timestamp）</label>
+        <textarea id="credExtraInput" rows="2" class="pro-textarea mono" placeholder='{"x-api-signature": "..."}'></textarea>
+
+        <label class="checkbox-row">
+          <input id="credReplaceChk" type="checkbox" />
+          <span class="muted">完全替换原有全部凭证头（默认仅覆盖填写的字段）</span>
+        </label>
+
+        <div id="credFeedback" class="muted mono"></div>
+        <div class="modal-actions">
+          <button type="button" id="credSubmitBtn" class="pro-btn">验证并恢复采集</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="alertAudio" src="/static/audio/beep.wav" preload="auto"></audio>
+  <script src="/static/lib/echarts.min.js"></script>
+  <script type="module" src="/static/js/boot.js?v=20261217g"></script>
+</body>
+</html>

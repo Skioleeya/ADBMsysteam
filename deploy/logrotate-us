@@ -1,0 +1,9 @@
+/var/log/nginx/us-breadth-*.log /var/log/us-breadth/*.log {
+    size 20M
+    rotate 5
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}

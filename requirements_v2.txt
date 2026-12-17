@@ -1,0 +1,8 @@
+# Python >=3.12,<3.14 (1C 1G lightweight v2 runtime)
+fastapi==0.168.1
+holidays==0.111
+httpx==0.29.0
+pyyaml==6.0.5
+uvicorn==0.58.0
+pytest==9.2.0
+ruff==0.17.7

@@ -1,0 +1,4 @@
+sqlite_path: "data/us_breadth.db"
+archive_dir: "data/archive"
+busy_timeout_ms: 3000
+retain_hot_days: 7

@@ -1,0 +1,12 @@
+timezone: "America/New_York"
+base_interval_sec: 5
+wake_lead_sec: 180
+market_open_time: "09:30:00"
+market_close_normal_time: "16:00:00"
+market_close_early_time: "13:00:00"
+early_close_july3_enabled: true
+waking_poll_sec: 5
+idle_check_sec: 30
+close_final_delay_sec: 60
+heartbeat_sec: 15
+sse_retry_ms: 3000

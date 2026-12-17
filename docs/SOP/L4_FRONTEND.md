@@ -1,0 +1,8 @@
+# L4 FRONTEND SOP
+
+- `static/` uses vanilla ES Modules and locally hosted `static/lib/echarts.min.js` (zero external CDN).
+- Main structure chart renders `1m` ET stacked diverging bars (`Up/Down 0-3%, 3-5%, >5%`) + zero-aligned `Net Breadth` with Y-axis wheel/drag zoom lock (`GRID_TOP = 64` separating legend and `13.5px` semi-bold axis titles/labels); sub-charts share `static/js/chart_line_kernel.js` (`13.5px` semi-bold axis labels) for tail-only incremental updates and locked horizontal `dataZoom` (inside wheel + drag pan, double-click reset), always rendered side-by-side as two columns below the main chart while `.page-shell` (`min-height: 100vh`) stretches main and sub-chart stages at a fixed `1.55:1` flex/min-height proportion (`0px` flex-basis + `grid-template-rows: minmax(0, 1fr)`) to fill remaining vertical viewport space cleanly; compact `.top-grid` (`760px` breakpoint, `3.2fr:8.8fr`) yields vertical height to an enlarged single-row `8` KPI card strip (`92-114px` card height, `18.5-29px` values).
+- Live `tick` deltas freeze chart redraws while the pointer hovers over any chart container and flush in one batch on `mouseleave`/`blur`, eliminating tooltip flicker.
+- All charts use `connectNulls: false` so upstream gaps remain visible without synthetic forward-fill.
+- Replay mode date selection uses a native dark-theme calendar popover (`static/js/archive_calendar.js` + `static/calendar.css`) that only highlights and enables dates returned by `GET /api/archives`.
+- Threshold alerts trigger `static/audio/beep.wav` when audio is enabled; `HALTED` state highlights the credential hot-update modal trigger.
