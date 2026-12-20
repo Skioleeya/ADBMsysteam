@@ -139,15 +139,29 @@ export function createStateStore(config) {
       notify("status");
     },
     applyReplayArchive(payload) {
-      state.tradeDate = payload.trade_date || null;
+      this.applyReplaySlice(payload.trade_date || null, payload.ticks || []);
+    },
+    applyReplaySlice(tradeDate, sliceTicks) {
+      state.tradeDate = tradeDate || null;
       state.sessionStatus = "REPLAY";
       state.statusReason = null;
       state.nextSlotTs = null;
-      state.ticks = Array.isArray(payload.ticks) ? payload.ticks.slice() : [];
+      state.ticks = Array.isArray(sliceTicks) ? sliceTicks.slice() : [];
       state.lastLatencyMs =
         state.ticks.length > 0 ? state.ticks[state.ticks.length - 1].latency_ms : null;
       state.hoverSlotTs = null;
       notify("replay");
+    },
+    appendReplayTicks(deltaTicks) {
+      if (!Array.isArray(deltaTicks) || deltaTicks.length === 0) return;
+      state.sessionStatus = "REPLAY";
+      state.statusReason = null;
+      state.nextSlotTs = null;
+      state.ticks = state.ticks.concat(deltaTicks);
+      const tail = deltaTicks[deltaTicks.length - 1];
+      state.lastLatencyMs = tail.latency_ms ?? state.lastLatencyMs;
+      state.hoverSlotTs = null;
+      notify("replay_step", deltaTicks);
     },
     setHoverSlotTs(slotTs) {
       if (state.hoverSlotTs === slotTs) return;

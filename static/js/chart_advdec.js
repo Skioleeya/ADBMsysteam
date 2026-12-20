@@ -1,4 +1,4 @@
-import { initIncrementalLineChart } from "./chart_line_kernel.js?v=20261217g";
+import { initIncrementalLineChart } from "./chart_line_kernel.js?v=20261220a";
 
 export function initAdvDecChart(containerEl, onHoverSlotTs) {
   return initIncrementalLineChart({

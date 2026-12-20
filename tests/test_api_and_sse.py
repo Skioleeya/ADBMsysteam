@@ -155,6 +155,9 @@ def test_rest_health_archives_and_sse_stream_resume(tmp_path: Path) -> None:
                 assert "美股广度监控系统 (Pro)" in r_index.text
                 assert "archiveDateBtn" in r_index.text
                 assert "archiveCalendarPopover" in r_index.text
+                assert "replayControlBar" in r_index.text
+                assert 'class="pro-panel replay-bar hidden"' in r_index.text
+                assert "replayScrubber" in r_index.text
                 assert "calendar.css" in r_index.text
                 assert "kpi-val-pair" in r_index.text
                 assert "chart-stage-main" in r_index.text
@@ -164,6 +167,11 @@ def test_rest_health_archives_and_sse_stream_resume(tmp_path: Path) -> None:
                 r_cal_js = await client.get("/static/js/archive_calendar.js")
                 assert r_cal_js.status_code == 200
                 assert "createArchiveCalendar" in r_cal_js.text
+
+                r_replay_js = await client.get("/static/js/replay_player.js")
+                assert r_replay_js.status_code == 200
+                assert "export function createReplayPlayer(" in r_replay_js.text
+                assert "SPEED_PRESETS" in r_replay_js.text
 
                 r_kernel_js = await client.get("/static/js/chart_line_kernel.js")
                 assert r_kernel_js.status_code == 200

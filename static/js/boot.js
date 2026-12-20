@@ -1,13 +1,14 @@
-import { createStateStore } from "./state_store.js?v=20261217";
-import { fetchArchiveDates, fetchArchivedDay, fetchAuthStatus, fetchHealthInfo } from "./rest_client.js?v=20261217";
-import { createStreamClient } from "./stream_client.js?v=20261217";
-import { renderCountdown, renderKpiAndStatus } from "./kpi_panel.js?v=20261217";
-import { initStructureChart } from "./chart_structure.js?v=20261217g";
-import { initBmChart } from "./chart_bm.js?v=20261217g";
-import { initAdvDecChart } from "./chart_advdec.js?v=20261217g";
-import { bindAdminControls } from "./admin_modal.js?v=20261217";
-import { createArchiveCalendar } from "./archive_calendar.js?v=20261217";
-import { STRUCTURE_BUCKET_SEC } from "./et_minute_bucket.js?v=20261217";
+import { createStateStore } from "./state_store.js?v=20261220a";
+import { fetchArchiveDates, fetchArchivedDay, fetchAuthStatus, fetchHealthInfo } from "./rest_client.js?v=20261220a";
+import { createStreamClient } from "./stream_client.js?v=20261220a";
+import { renderCountdown, renderKpiAndStatus } from "./kpi_panel.js?v=20261220a";
+import { initStructureChart } from "./chart_structure.js?v=20261220a";
+import { initBmChart } from "./chart_bm.js?v=20261220a";
+import { initAdvDecChart } from "./chart_advdec.js?v=20261220a";
+import { bindAdminControls } from "./admin_modal.js?v=20261220a";
+import { createArchiveCalendar } from "./archive_calendar.js?v=20261220a";
+import { createReplayPlayer } from "./replay_player.js?v=20261220a";
+import { STRUCTURE_BUCKET_SEC } from "./et_minute_bucket.js?v=20261220a";
 
 async function bootstrap() {
   const authStatus = await fetchAuthStatus();
@@ -197,12 +198,36 @@ async function bootstrap() {
       return;
     }
 
+    if (kind === "replay_step" && Array.isArray(state.lastTickDelta) && state.lastTickDelta.length > 0) {
+      syncAllChartSizes();
+      const batch = state.lastTickDelta;
+      bmView.appendTicks(batch, state.tier, meta, state.ticks);
+      advDecView.appendTicks(batch, state.tier, meta, state.ticks);
+      structureView.appendTicks(batch, state.tier, meta, state.ticks);
+      lastRenderedTier = state.tier;
+      return;
+    }
+
     if (kind === "status" && state.ticks.length > 0) {
       structureView.appendTicks([], state.tier, meta, state.ticks);
     }
   });
 
   const reconnectBtn = document.getElementById("reconnectBtn");
+  let lastLoadedReplayDate = null;
+  const replayPlayer = createReplayPlayer({
+    barEl: document.getElementById("replayControlBar"),
+    playBtn: document.getElementById("replayPlayBtn"),
+    stepBtn: document.getElementById("replayStepBtn"),
+    restartBtn: document.getElementById("replayRestartBtn"),
+    fullBtn: document.getElementById("replayFullBtn"),
+    scrubberEl: document.getElementById("replayScrubber"),
+    cursorTextEl: document.getElementById("replayCursorText"),
+    speedBtns: Array.from(document.querySelectorAll(".speed-btn")),
+    onSlice: (tradeDate, sliceTicks) => store.applyReplaySlice(tradeDate, sliceTicks),
+    onAppend: (deltaTicks) => store.appendReplayTicks(deltaTicks),
+  });
+
   const archiveCalendar = createArchiveCalendar({
     triggerBtn: document.getElementById("archiveDateBtn"),
     labelEl: document.getElementById("archiveDateLabel"),
@@ -232,12 +257,21 @@ async function bootstrap() {
 
   async function loadCurrentReplay() {
     const st = store.getState();
+    replayPlayer.setActive(true);
     if (!st.selectedArchiveDate) {
-      store.applyReplayArchive({ trade_date: null, ticks: [] });
+      lastLoadedReplayDate = null;
+      replayPlayer.loadArchive(null, []);
       return;
     }
+    const preserve = st.selectedArchiveDate === lastLoadedReplayDate && !replayPlayer.isAtEnd();
+    const prevSlotTs = preserve ? replayPlayer.currentSlotTs() : null;
     const payload = await fetchArchivedDay(st.selectedArchiveDate, st.tier);
-    store.applyReplayArchive(payload);
+    const loadedDate = payload.trade_date || st.selectedArchiveDate;
+    lastLoadedReplayDate = loadedDate;
+    replayPlayer.loadArchive(loadedDate, payload.ticks || [], {
+      targetSlotTs: prevSlotTs,
+      preservePosition: preserve,
+    });
   }
 
   document.querySelectorAll(".mode-btn").forEach((btn) => {
@@ -246,12 +280,15 @@ async function bootstrap() {
       document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
       store.setMode(mode);
       if (mode === "live") {
+        replayPlayer.setActive(false);
+        lastLoadedReplayDate = null;
         syncCalendarControl();
         reconnectBtn.disabled = false;
         stream.connect(store.getState().tier);
       } else {
         stream.disconnect();
         reconnectBtn.disabled = true;
+        replayPlayer.setActive(true);
         await refreshArchiveDropdown();
         await loadCurrentReplay();
       }

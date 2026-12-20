@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>美股广度监控系统 (Pro)</title>
-  <link rel="stylesheet" href="/static/app.css?v=20261217g" />
-  <link rel="stylesheet" href="/static/calendar.css?v=20261217g" />
+  <link rel="stylesheet" href="/static/app.css?v=20261220a" />
+  <link rel="stylesheet" href="/static/calendar.css?v=20261220a" />
 </head>
 <body>
   <div class="page-shell">
@@ -89,6 +89,30 @@
             <button type="button" id="reconnectBtn" class="pro-btn">↻ 重连流</button>
             <button type="button" id="logoutBtn" class="pro-btn-ghost hidden">退出</button>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 回测动态推演控制条 (仅点击“回测”后显示，切回实盘自动隐藏) -->
+    <section id="replayControlBar" class="pro-panel replay-bar hidden" aria-label="回测动态推演控制条">
+      <div class="replay-bar-actions">
+        <button type="button" id="replayPlayBtn" class="pro-btn replay-btn-play" disabled>▶ 播放</button>
+        <button type="button" id="replayStepBtn" class="pro-btn-ghost replay-btn-compact" disabled>⏭ +1</button>
+        <button type="button" id="replayRestartBtn" class="pro-btn-ghost replay-btn-compact" disabled>↺ 从头</button>
+        <button type="button" id="replayFullBtn" class="pro-btn-ghost replay-btn-compact" disabled>全天</button>
+      </div>
+      <div class="replay-bar-timeline">
+        <span class="ctrl-label">时间游标:</span>
+        <input id="replayScrubber" type="range" min="0" max="0" value="0" disabled class="replay-slider" />
+        <span id="replayCursorText" class="mono tabular-nums replay-cursor-readout">ET --:--:-- (0/0)</span>
+      </div>
+      <div class="replay-bar-speed">
+        <span class="ctrl-label">倍速:</span>
+        <div class="seg-track">
+          <button type="button" data-speed="1" class="speed-btn seg-btn">1x</button>
+          <button type="button" data-speed="5" class="speed-btn seg-btn active">5x</button>
+          <button type="button" data-speed="20" class="speed-btn seg-btn">20x</button>
+          <button type="button" data-speed="60" class="speed-btn seg-btn">60x</button>
         </div>
       </div>
     </section>
@@ -225,6 +249,6 @@
 
   <audio id="alertAudio" src="/static/audio/beep.wav" preload="auto"></audio>
   <script src="/static/lib/echarts.min.js"></script>
-  <script type="module" src="/static/js/boot.js?v=20261217g"></script>
+  <script type="module" src="/static/js/boot.js?v=20261220a"></script>
 </body>
 </html>
