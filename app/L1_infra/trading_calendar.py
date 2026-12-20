@@ -18,8 +18,8 @@ class CalendarDaySchedule:
 
 class UsTradingCalendar:
     """
-    Lightweight US equity trading calendar using `holidays.US` + Meeus Good Friday
-    + standard early-close days (zero pandas dependency for 1C 1G footprint).
+    Lightweight US equity trading calendar backed by `holidays.financial_holidays("NYSE")`
+    plus standard 13:00 ET early-close days (zero pandas dependency for 1C 1G footprint).
     """
 
     def __init__(
@@ -36,30 +36,11 @@ class UsTradingCalendar:
         self._close_normal_clock = time.fromisoformat(market_close_normal_time)
         self._close_early_clock = time.fromisoformat(market_close_early_time)
         self._early_close_july3_enabled = early_close_july3_enabled
-        self._us_holidays = holidays.US(years=range(2020, 2035))
+        self._nyse_holidays = holidays.financial_holidays("NYSE", years=range(2020, 2035))
 
     def _ensure_year_loaded(self, year: int) -> None:
-        if year not in self._us_holidays.years:
-            self._us_holidays.years.add(year)
-
-    @staticmethod
-    def _calculate_easter(year: int) -> date:
-        """Meeus/Jones/Butcher Easter Sunday algorithm."""
-        a = year % 19
-        b = year // 100
-        c = year % 100
-        d = b // 4
-        e = b % 4
-        f = (b + 8) // 25
-        g = (b - f + 1) // 3
-        h = (19 * a + b - d - g + 15) % 30
-        i = c // 4
-        k = c % 4
-        l = (32 + 2 * e + 2 * i - h - k) % 7
-        m = (a + 11 * h + 22 * l) // 451
-        month = (h + l - 7 * m + 114) // 31
-        day = ((h + l - 7 * m + 114) % 31) + 1
-        return date(year, month, day)
+        if year not in self._nyse_holidays.years:
+            self._nyse_holidays.years.add(year)
 
     @staticmethod
     def _get_thanksgiving(year: int) -> date:
@@ -69,10 +50,7 @@ class UsTradingCalendar:
 
     def is_holiday(self, target_date: date) -> bool:
         self._ensure_year_loaded(target_date.year)
-        if target_date in self._us_holidays:
-            return True
-        good_friday = self._calculate_easter(target_date.year) - timedelta(days=2)
-        return target_date == good_friday
+        return target_date in self._nyse_holidays
 
     def is_early_close_day(self, target_date: date) -> bool:
         if target_date.weekday() >= 5 or self.is_holiday(target_date):

@@ -102,3 +102,18 @@ def test_us_trading_calendar_holidays_and_early_close() -> None:
     assert normal_day.is_session is True
     assert normal_day.is_early_close is False
     assert (normal_day.close_ts - normal_day.open_ts) == 6.5 * 3600
+
+    # US federal holidays where NYSE/NASDAQ remain OPEN
+    assert cal.get_day_schedule(date(2026, 10, 12)).is_session is True  # Columbus Day
+    assert cal.get_day_schedule(date(2026, 11, 11)).is_session is True  # Veterans Day
+
+    # Observed exchange holidays and ad-hoc mourning closure
+    assert cal.get_day_schedule(date(2026, 7, 3)).is_session is False  # Independence Day observed
+    assert cal.get_day_schedule(date(2027, 12, 24)).is_session is False  # Christmas Day observed
+    assert cal.get_day_schedule(date(2025, 1, 9)).is_session is False  # Jimmy Carter mourning
+
+    # July 3 early close when July 4 falls on Tuesday (2028)
+    july3_2028 = cal.get_day_schedule(date(2028, 7, 3))
+    assert july3_2028.is_session is True
+    assert july3_2028.is_early_close is True
+    assert (july3_2028.close_ts - july3_2028.open_ts) == 3.5 * 3600
