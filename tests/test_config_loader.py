@@ -39,6 +39,7 @@ def test_real_configs_load_cleanly() -> None:
     assert health.stale_after_failures == 2
     assert storage.retain_hot_days >= 1
     assert server.port == 8000
+    assert server.auth_enabled is True
     assert "cookie" in up.allowed_auth_headers
 
 

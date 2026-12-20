@@ -1,6 +1,7 @@
 ﻿# Project State
-ACTIVE_SESSION: notes/sessions/2026-12-17/lock-side-by-side-subcharts
-LAST_UPDATED: 2026-12-17T07:50:00-05:00
+ACTIVE_SESSION: notes/sessions/2026-12-19/enable-auth-default
+LAST_UPDATED: 2026-12-19T22:22:00-05:00
 SUMMARY:
-- Local history up to `ee7c698` includes v2 runtime, replay calendar, Scheme 3 chart kernel, enlarged typography, and alert bar removal.
-- Locked `.sub-charts-grid` to permanent 2-column side-by-side layout with `grid-template-rows: minmax(0, 1fr)` (`static/app.css`), enforced fixed `1.55:1` main/sub-chart ratio (`0px` basis), compacted `.top-grid` (`760px` `3.2fr:8.8fr`), extracted `static/calendar.css`, raised single-row KPI container height (`92-114px`) and values (`18.5-29px` bold), upgraded chart axes (`13.5px` semi-bold), and bumped `?v=20261217g`.
+- Local history up to `a18e68e` (`566e50f` on remote `adbm`) includes v2 1C1G runtime, replay calendar, incremental chart kernel, `1.55:1` cockpit layout, compact topbar, and enlarged single-row KPI strip.
+- Enabled `auth_enabled: true` by default in `config/server.yaml`, initialized gitignored local `config/auth.secret.json`, added `assert server.auth_enabled is True` in `tests/test_config_loader.py`, and synced `docs/SOP/L3_OUTPUT_ASSEMBLY.md`.
+
