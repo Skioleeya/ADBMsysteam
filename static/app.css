@@ -37,12 +37,17 @@ body {
 
 .page-shell {
   max-width: 1360px;
-  min-height: 100vh;
+  height: 100dvh;
   margin: 0 auto;
   padding: 8px 12px;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+@media (max-height: 620px) {
+  .page-shell { height: auto; min-height: 100dvh; }
 }
 
 .pro-panel {
@@ -110,6 +115,13 @@ body {
   color: var(--text-muted);
 }
 .sample-num { color: #ffffff; font-weight: 600; }
+
+@media (max-width: 759px) {
+  .brand-card { flex-direction: row; align-items: center; padding: 5px 10px; gap: 8px; }
+  .brand-title { font-size: 14px; }
+  .brand-subtitle { display: none; }
+  .brand-footer { padding-top: 0; gap: 10px; font-size: 11.5px; white-space: nowrap; flex-shrink: 0; }
+}
 
 .ctrl-card {
   padding: 7px 10px;
@@ -239,25 +251,30 @@ body {
 
 .section-block { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 
-.kpi-wrapper { padding: clamp(8px, 0.85vw, 12px); overflow-x: auto; }
+.kpi-wrapper {
+  padding: clamp(4px, 0.9vw, 12px);
+  overflow: hidden;
+  container-type: inline-size;
+}
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(8, minmax(68px, 1fr));
-  gap: clamp(4px, 0.55vw, 9px);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: clamp(2px, 0.65cqi, 9px);
   text-align: center;
 }
 .kpi-cell {
   background: linear-gradient(180deg, #16161c 0%, #0b0b0f 100%);
   border: 1px solid #282832;
   border-top: 3px solid #2c2c34;
-  border-radius: 8px;
-  min-height: clamp(92px, 10vh, 114px);
-  padding: clamp(10px, 1.05vw, 14px) clamp(3px, 0.4vw, 8px);
+  border-radius: clamp(5px, 0.8cqi, 8px);
+  min-height: clamp(56px, 11.5cqi, 114px);
+  padding: clamp(5px, 1.1cqi, 14px) clamp(1px, 0.4cqi, 8px);
   min-width: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 6px;
+  gap: clamp(2px, 0.55cqi, 6px);
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 .kpi-tone-up { border-top-color: var(--color-up); background: linear-gradient(180deg, #1d1216 0%, #0b0b0f 100%); }
@@ -265,21 +282,21 @@ body {
 .kpi-tone-warn { border-top-color: var(--color-warn); background: linear-gradient(180deg, #1c180e 0%, #0b0b0f 100%); }
 .kpi-cell-changed { border-color: rgba(56, 189, 248, 0.72); box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
 .kpi-cell-alert { border-color: rgba(248, 113, 113, 0.75); box-shadow: 0 0 10px rgba(248, 113, 113, 0.25); }
-.kpi-title { font-size: clamp(12.5px, 1.45vw, 16px); color: #f4f4f5; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; }
+.kpi-title { font-size: clamp(7.5px, 1.45cqi, 16px); color: #f4f4f5; font-weight: 700; letter-spacing: 0; white-space: nowrap; }
 .kpi-val {
-  font-size: clamp(18.5px, 2.65vw, 29px);
+  font-size: clamp(9.5px, 2.65cqi, 29px);
   font-weight: 800;
   line-height: 1.08;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   white-space: nowrap;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
-.kpi-val-pair { font-size: clamp(15.5px, 2.15vw, 25px); }
-.kpi-slash { color: #f4f4f5; font-size: clamp(12.5px, 1.35vw, 17px); font-weight: 700; margin: 0 1px; }
-.kpi-sub { font-size: clamp(12px, 1.3vw, 15px); color: #f4f4f5; font-weight: 600; white-space: nowrap; }
+.kpi-val-pair { font-size: clamp(8px, 1.95cqi, 25px); }
+.kpi-slash { color: #f4f4f5; font-size: clamp(7px, 1.25cqi, 17px); font-weight: 700; margin: 0 1px; }
+.kpi-sub { font-size: clamp(7px, 1.3cqi, 15px); color: #f4f4f5; font-weight: 600; white-space: nowrap; }
 
-.chart-stage-main { flex: 1.55 1 0px; min-height: 318px; min-width: 0; }
-.chart-stage-sub { flex: 1 1 0px; min-height: 226px; align-items: stretch; }
+.chart-stage-main { flex: 1.55 1 0px; min-height: 170px; min-width: 0; }
+.chart-stage-sub { flex: 1 1 0px; min-height: 125px; align-items: stretch; }
 .chart-stage-sub > .section-block { min-height: 0; height: 100%; }
 .chart-outer {
   padding: 8px;
@@ -289,9 +306,9 @@ body {
   display: flex;
   flex-direction: column;
 }
-.chart-main-box { flex: 1 1 0px; height: 0; width: 100%; min-height: 262px; min-width: 0; overflow: hidden; }
+.chart-main-box { flex: 1 1 0px; height: 0; width: 100%; min-height: 120px; min-width: 0; overflow: hidden; }
 .sub-charts-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: clamp(8px, 1vw, 14px); }
-.chart-sub-box { flex: 1 1 0px; height: 0; width: 100%; min-height: 160px; min-width: 0; overflow: hidden; }
+.chart-sub-box { flex: 1 1 0px; height: 0; width: 100%; min-height: 80px; min-width: 0; overflow: hidden; }
 
 .modal-backdrop {
   position: fixed;

@@ -158,6 +158,7 @@ def test_rest_health_archives_and_sse_stream_resume(tmp_path: Path) -> None:
                 assert "replayControlBar" in r_index.text
                 assert 'class="pro-panel replay-bar hidden"' in r_index.text
                 assert "replayScrubber" in r_index.text
+                assert 'href="/static/app.css?v=20261224c"' in r_index.text
                 assert "calendar.css" in r_index.text
                 assert "kpi-val-pair" in r_index.text
                 assert "chart-stage-main" in r_index.text
@@ -191,9 +192,20 @@ def test_rest_health_archives_and_sse_stream_resume(tmp_path: Path) -> None:
 
                 r_css = await client.get("/static/app.css")
                 assert r_css.status_code == 200
-                assert "repeat(8, minmax(68px, 1fr))" in r_css.text
+                assert "container-type: inline-size;" in r_css.text
+                assert "repeat(8, minmax(0, 1fr))" in r_css.text
+                assert "overflow-x: auto" not in r_css.text
                 assert "min-width: 760px" in r_css.text
-                assert "clamp(92px, 10vh, 114px)" in r_css.text
+                assert "clamp(56px, 11.5cqi, 114px)" in r_css.text
+                assert "@media (max-width: 759px)" in r_css.text
+                assert ".brand-subtitle { display: none; }" in r_css.text
+                assert "height: 100dvh;" in r_css.text
+                assert "overflow-x: clip;" in r_css.text
+                assert "@media (max-height: 620px)" in r_css.text
+                assert "min-height: 170px;" in r_css.text
+                assert "min-height: 125px;" in r_css.text
+                assert "min-height: 120px;" in r_css.text
+                assert "min-height: 80px;" in r_css.text
                 assert ".chart-stage-main" in r_css.text
                 assert "flex: 1.55 1 0px;" in r_css.text
                 assert "grid-template-rows: minmax(0, 1fr);" in r_css.text
